@@ -49,6 +49,15 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
           IDENTITY: https://github.com/${{ github.workflow_ref }}
         run: |
-          cosign verify "${IMAGE}@${DIGEST}" \
-            --certificate-identity "${IDENTITY}" \
-            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          # Registries can take a moment to serve a new signature, so retry a few times before failing
+          for attempt in 1 2 3 4 5; do
+            if cosign verify "${IMAGE}@${DIGEST}" \
+              --certificate-identity "${IDENTITY}" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com; then
+              exit 0
+            fi
+            echo "Verification attempt ${attempt} failed, waiting before retrying"
+            sleep 10
+          done
+          echo "ERROR: the signature could not be verified after 5 attempts"
+          exit 1
