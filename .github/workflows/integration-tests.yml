@@ -96,3 +96,49 @@ jobs:
         env:
           RUN_INTEGRATION: "1"
         run: python -m pytest automation/test_integration.py -v
+  container-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the image
+        run: docker build -t sample-app:smoke app
+
+      - name: Start the container
+        run: docker run -d --name smoke -p 8080:8080 sample-app:smoke
+
+      - name: Wait for the app to answer
+        run: |
+          for attempt in $(seq 1 15); do
+            if curl -sf http://localhost:8080 > /dev/null; then
+              echo "App is answering"
+              exit 0
+            fi
+            echo "Waiting for the app, attempt ${attempt}"
+            sleep 2
+          done
+          echo "ERROR: the app did not answer"
+          docker logs smoke
+          exit 1
+
+      - name: The app returns the expected response
+        run: test "$(curl -s http://localhost:8080)" = "ok"
+
+      - name: The container runs as the non-root user
+        run: |
+          uid="$(docker exec smoke id -u)"
+          echo "Container user id: ${uid}"
+          test "${uid}" = "10001"
+
+      - name: Pip is not present in the final image
+        run: |
+          if docker exec smoke python -m pip --version > /dev/null 2>&1; then
+            echo "ERROR: pip is present in the final image"
+            exit 1
+          fi
+          echo "OK: pip is not present"
+
+      - name: Remove the container
+        if: always()
+        run: docker rm -f smoke
