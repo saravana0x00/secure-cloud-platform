@@ -58,3 +58,41 @@ jobs:
 
       - name: Terraform destroy
         run: terraform destroy -auto-approve
+  remediation-localstack:
+    runs-on: ubuntu-latest
+    services:
+      localstack:
+        image: localstack/localstack@sha256:3ebc37595918b8accb852f8048fef2aff047d465167edd655528065b07bc364a
+        ports:
+          - 4566:4566
+        env:
+          SERVICES: s3
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r automation/requirements.txt
+
+      - name: Wait for LocalStack to be ready
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -sf http://localhost:4566/_localstack/health > /dev/null; then
+              echo "LocalStack is ready"
+              exit 0
+            fi
+            echo "Waiting for LocalStack, attempt ${attempt}"
+            sleep 2
+          done
+          echo "ERROR: LocalStack did not become ready"
+          exit 1
+
+      - name: Run the integration test
+        env:
+          RUN_INTEGRATION: "1"
+        run: python -m pytest automation/test_integration.py -v
