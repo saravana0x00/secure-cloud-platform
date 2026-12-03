@@ -1,0 +1,43 @@
+name: Posture Report
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  posture-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Checkov
+        run: pip install checkov==3.4.8
+
+      - name: Scan the Terraform code and save the results as JSON
+        # --soft-fail makes Checkov always produce its JSON; the report script decides pass or fail
+        run: checkov -d terraform -o json --output-file-path posture-out --soft-fail
+
+      - name: Build the posture report
+        # Exits with code 1 when any check failed, which fails this job
+        run: python cspm/posture_report.py posture-out/results_json.json -o posture-out/posture.md
+
+      - name: Show the report on the run page
+        if: always()
+        run: cat posture-out/posture.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the report as a downloadable file
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: posture-report
+          path: posture-out/posture.md
