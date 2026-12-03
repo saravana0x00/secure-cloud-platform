@@ -165,7 +165,7 @@ Partial means covered in part, Not yet means planned.
 |---|---|---|---|
 | Cloud security architecture | Secure-by-default baseline: encryption, private storage, network isolation, logging | `terraform/aws-landing-zone/` (Terraform, AWS KMS, S3, VPC) | Built, AWS only |
 | Infrastructure as code security | Misconfiguration scanning before deployment | Checkov in the pipeline, documented accepted risks | Built |
-| CI/CD security automation | Required checks that block unsafe changes | Five required checks in GitHub Actions | Built |
+| CI/CD security automation | Required checks that block unsafe changes | Nine required checks in GitHub Actions, including integration tests against LocalStack | Built |
 | Policy as code | Reusable rules with a regression test | `policy-as-code/` (Rego, Conftest) | Built |
 | Container and Kubernetes security | Restricted pods, default-deny networking, least-privilege traffic rules | `kubernetes/` (kind, Calico, Pod Security Standards, network policies) | Built, local cluster only |
 | Software supply chain security | Image scanning, SBOM, keyless signing and verification | Trivy, CycloneDX, Sigstore Cosign | Built, no deploy-time check |
@@ -175,7 +175,7 @@ Partial means covered in part, Not yet means planned.
 | Incident analysis | Blameless post-mortem with root cause and corrective actions | `docs/incident-postmortem.md` (simulated) | Built, simulated |
 | Security communication | One-page brief with ranked risks and decisions requested | `docs/exec-brief.md` | Built |
 | Cloud posture management | Drift detection for S3 only; no posture scanner or reporting | `automation/` | Partial |
-| Multi-cloud security | Second-cloud baseline | Not yet | Not yet |
+| Multi-cloud security | The same security goals in AWS and Azure, with an equivalence table | `terraform/azure-baseline/`, `docs/control-equivalence.md` | Built, Azure validated and scanned only, never applied |
 | Service mesh and workload identity | Mutual TLS between services | Not yet | Not yet |
 
 ## Documentation
@@ -187,18 +187,20 @@ Partial means covered in part, Not yet means planned.
 | [Executive brief](docs/exec-brief.md) | One-page posture summary with decisions requested |
 | [Incident post-mortem](docs/incident-postmortem.md) | Simulated blameless review with corrective actions |
 | [Landing zone module](terraform/aws-landing-zone/README.md) | Controls, risks reduced, how to run |
-
+| [AWS and Azure control equivalence](docs/control-equivalence.md) | The same security goals in both clouds, with testing differences and gaps |
 ## Status
 
-Core pipeline, Kubernetes hardening, policy as code, supply chain controls, automation and documentation are in place.
+Core pipeline, Kubernetes hardening, policy as code, supply chain controls, automation, integration tests, an Azure
+baseline and documentation are in place.
 
 Next, in rough priority order:
 
-1. Close the top residual risks in the threat model: pin third-party actions, require review of pipeline changes
-2. Second-cloud baseline and a control-equivalence table
-3. Posture reporting with an open-source scanner
+1. Required human review of pipeline changes, which needs a second person on the repository
+2. Posture reporting with an open-source scanner
+3. Architecture decision records
 4. Service mesh with mutual TLS
-5. Architecture decision records
+5. Azure private DNS zones and network flow logs
+6. A scheduled reminder to refresh the scanner image digests
 
 ## Disclaimer
 
