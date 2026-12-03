@@ -53,8 +53,7 @@ resource "azurerm_key_vault_key" "storage" {
 # Tell the storage account to encrypt with the customer-managed key
 resource "azurerm_storage_account_customer_managed_key" "data" {
   storage_account_id        = azurerm_storage_account.data.id
-  key_vault_id              = azurerm_key_vault.cmk.id
-  key_name                  = azurerm_key_vault_key.storage.name
+  key_vault_key_id          = azurerm_key_vault_key.storage.id
   user_assigned_identity_id = azurerm_user_assigned_identity.storage.id
 
   depends_on = [azurerm_role_assignment.storage_crypto_user]
