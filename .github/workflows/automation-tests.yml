@@ -21,4 +21,4 @@ jobs:
         run: pip install -r automation/requirements.txt
 
       - name: Run the tests
-        run: python -m pytest automation -v
+        run: python -m pytest automation cspm -v
