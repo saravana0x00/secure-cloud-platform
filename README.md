@@ -189,6 +189,7 @@ Partial means covered in part, Not yet means planned.
 | [Landing zone module](terraform/aws-landing-zone/README.md) | Controls, risks reduced, how to run |
 | [AWS and Azure control equivalence](docs/control-equivalence.md) | The same security goals in both clouds, with testing differences and gaps |
 | [Architecture decision records](docs/adr/README.md) | Nine short records of the main design choices, with the alternatives considered and the consequences |
+
 ## Status
 
 Core pipeline, Kubernetes hardening, policy as code, supply chain controls, automation, integration tests, an Azure
