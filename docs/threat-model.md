@@ -1,6 +1,6 @@
 # Threat model: secure-cloud-platform
 
-Status: version 1.2 (rows 1, 3, 4 and 7 and risks 1 and 2 updated after pinning, Dependabot, administrator bypass removal and integration tests).
+Status: version 1.3 (rows 3 and 10 updated after Checkov pinning and the posture report; the report reads code, not deployed state).
 
 ## 1. Scope
 
@@ -81,14 +81,14 @@ S = Spoofing, T = Tampering, R = Repudiation, I = Information disclosure, D = De
 |---|---|---|---|---|---|
 | 1 | Contributor to repository | An insecure Terraform, Kubernetes or image change is merged | T, E | Branch protection with eight required checks (checkov, conftest, image-scan, pytest, gitleaks, terraform-localstack, remediation-localstack, container-smoke); administrator bypass disabled | No required human reviewer; checks only catch what the rules and tests cover |
 | 2 | Contributor to repository | A pull request edits a workflow file to weaken or remove a check | T | Workflow changes go through the same pull request flow | Nothing verifies the workflows themselves; no required reviewer |
-| 3 | Public sources to pipeline | A third-party action or tool image is compromised | T | Actions pinned to commit IDs; scanner and LocalStack images pinned to digests; Dependabot proposes updates weekly and the checks test them | Dependabot cannot update the scanner digests inside `run:` commands, so those need a manual refresh; a malicious release can still be adopted if an update is merged without review |
+| 3 | Public sources to pipeline | A third-party action or tool is compromised | T | Actions pinned to commit IDs; scanner and LocalStack images pinned to digests; Checkov pinned in one shared requirements file; Dependabot proposes updates weekly and the checks test them | Dependabot cannot update the scanner digests inside `run:` commands, so those need a manual refresh; a malicious release can still be adopted if an update is merged without review |
 | 4 | Public sources to pipeline | The base image or a package has a known vulnerability | T | Trivy gate on fixable HIGH and CRITICAL findings; pip removed from the final image; patched package; SBOM per build; container smoke test | Unfixable findings are tracked, not blocked; the base image is bumped by Dependabot but not pinned by digest |
 | 5 | Pipeline to registry | An image is replaced or forged after the build | S, T | Keyless signature by digest; verified in the same run | Nothing checks the signature at deploy time; no admission policy in the cluster |
 | 6 | Pipeline | A pipeline token is abused to push or change things | E | Per-job permissions on the signing workflow; short-lived tokens | Other workflows have no explicit permissions block |
 | 7 | Pipeline | A secret is committed to the repository | I | Dummy credentials only; state files git-ignored; Gitleaks scans the full Git history on every push and pull request, and a self-test proves the scanner still catches a fake token | Pattern-based, so unusual secret formats can be missed; the Gitleaks image is pinned but must be refreshed by hand; scanning happens after a push, so a pushed secret must still be revoked |
 | 8 | Cloud account | A bucket is exposed publicly | I | Public access block; KMS encryption; Checkov rules; drift tool | Tested on LocalStack only; bucket policies and ACLs not examined by the tool |
 | 9 | Cloud account | The KMS key is misused or over-shared | I, E | Rotation; explicit key policy | Account root administers the key; one key for everything; policy not tested on real AWS |
-| 10 | Cloud account | Someone changes a setting by hand after deployment (drift) | T | Remediation tool detects and fixes the safe cases | Runs on demand, not on events or a schedule; no alerting |
+| 10 | Cloud account | Someone changes a setting by hand after deployment (drift) | T | Remediation tool detects and fixes the safe cases | Runs on demand, not on events or a schedule; no alerting; the posture report reads Terraform code, not deployed resources, so it cannot see drift |
 | 11 | Cloud account | Access cannot be traced after an incident | R | S3 access logs and VPC flow logs, 365-day retention | The log bucket does not log itself; logs are not tamper-proof; no alerts |
 | 12 | Kubernetes cluster | A compromised pod moves sideways or escalates | E | Restricted pod security; default-deny network policy with narrow allow rules | No runtime detection; no policy engine in the cluster beyond pod security; cluster demonstrated locally only |
 | 13 | Kubernetes cluster | A workload exhausts resources | D | Memory limit required by policy; limits set in manifests | No ResourceQuota or LimitRange; CPU limits not enforced by policy |

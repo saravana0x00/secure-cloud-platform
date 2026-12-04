@@ -32,7 +32,7 @@ Status key: **Automated** = enforced or checked by the pipeline. **Partial** = c
 
 | Control | Name | Why it matters here |
 |---|---|---|
-| CA-7 | Continuous monitoring | No scheduled drift scan, posture reporting or alerting |
+| CA-7 | Continuous monitoring | A posture report is built on every change, but it reads code, not deployed resources; there is still no scheduled drift scan and no alerting |
 | IR-4, IR-5 | Incident handling and monitoring | No incident runbook or post-incident review yet |
 | SR-3, SR-4 | Supply chain controls and provenance | Signing exists, but no build provenance attestation and actions are not pinned to commit SHAs |
 | AC-2 | Account management | Out of scope for this project, since no real accounts or identities are managed |
