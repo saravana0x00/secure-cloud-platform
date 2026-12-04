@@ -174,7 +174,7 @@ Partial means covered in part, Not yet means planned.
 | Compliance and control mapping | NIST 800-53 controls mapped to evidence, with gaps | `compliance/nist-800-53-mapping.md` | Partial, mapping only |
 | Incident analysis | Blameless post-mortem with root cause and corrective actions | `docs/incident-postmortem.md` (simulated) | Built, simulated |
 | Security communication | One-page brief with ranked risks and decisions requested | `docs/exec-brief.md` | Built |
-| Cloud posture management | Drift detection for S3 only; no posture scanner or reporting | `automation/` | Partial |
+| Cloud posture management | Risk-ranked posture report built from scanner results on every change, plus S3 drift detection | `cspm/`, `automation/` | Built, reads Terraform code and covers S3 drift only, not deployed resources |
 | Multi-cloud security | The same security goals in AWS and Azure, with an equivalence table | `terraform/azure-baseline/`, `docs/control-equivalence.md` | Built, Azure validated and scanned only, never applied |
 | Service mesh and workload identity | Mutual TLS between services | Not yet | Not yet |
 
@@ -191,16 +191,16 @@ Partial means covered in part, Not yet means planned.
 ## Status
 
 Core pipeline, Kubernetes hardening, policy as code, supply chain controls, automation, integration tests, an Azure
-baseline and documentation are in place.
+baseline, a posture report and documentation are in place.
 
 Next, in rough priority order:
 
 1. Required human review of pipeline changes, which needs a second person on the repository
-2. Posture reporting with an open-source scanner
-3. Architecture decision records
-4. Service mesh with mutual TLS
-5. Azure private DNS zones and network flow logs
-6. A scheduled reminder to refresh the scanner image digests
+2. Architecture decision records
+3. Service mesh with mutual TLS
+4. Azure private DNS zones and network flow logs
+5. A scheduled reminder to refresh the scanner image digests
+6. Scheduled drift scans with alerting
 
 ## Disclaimer
 
