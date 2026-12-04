@@ -188,19 +188,20 @@ Partial means covered in part, Not yet means planned.
 | [Incident post-mortem](docs/incident-postmortem.md) | Simulated blameless review with corrective actions |
 | [Landing zone module](terraform/aws-landing-zone/README.md) | Controls, risks reduced, how to run |
 | [AWS and Azure control equivalence](docs/control-equivalence.md) | The same security goals in both clouds, with testing differences and gaps |
+| [Architecture decision records](docs/adr/README.md) | Nine short records of the main design choices, with the alternatives considered and the consequences |
+
 ## Status
 
 Core pipeline, Kubernetes hardening, policy as code, supply chain controls, automation, integration tests, an Azure
-baseline, a posture report and documentation are in place.
+baseline, a posture report, decision records and documentation are in place.
 
 Next, in rough priority order:
 
 1. Required human review of pipeline changes, which needs a second person on the repository
-2. Architecture decision records
-3. Service mesh with mutual TLS
-4. Azure private DNS zones and network flow logs
-5. A scheduled reminder to refresh the scanner image digests
-6. Scheduled drift scans with alerting
+2. Service mesh with mutual TLS
+3. Azure private DNS zones and network flow logs
+4. A scheduled reminder to refresh the scanner image digests
+5. Scheduled drift scans with alerting
 
 ## Disclaimer
 
