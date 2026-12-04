@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Checkov
-        run: pip install checkov==3.4.8
+        run: pip install -r ci/requirements-checkov.txt
 
       - name: Scan the Terraform code and save the results as JSON
         # --soft-fail makes Checkov always produce its JSON; the report script decides pass or fail

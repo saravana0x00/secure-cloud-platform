@@ -18,7 +18,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Checkov
-        run: pip install checkov
+        run: pip install -r ci/requirements-checkov.txt
 
       - name: Scan Terraform code
         run: checkov -d terraform --compact --quiet

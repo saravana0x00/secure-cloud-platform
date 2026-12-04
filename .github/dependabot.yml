@@ -33,3 +33,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    
+  # Checkov version used by the scan and the posture report
+  - package-ecosystem: "pip"
+    directory: "/ci"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
