@@ -6,6 +6,7 @@ resource "azurerm_resource_group" "main" {
 # Storage account names are globally unique and lowercase, so this is a placeholder.
 resource "azurerm_storage_account" "data" {
     #checkov:skip=CKV_AZURE_33:Queue logging is configured in azurerm_storage_account_queue_properties, which replaces the deprecated inline block; the scanner does not recognise the separate resource 
+    #checkov:skip=CKV_AZURE_59:Public network access is disabled with public_network_access = "Disabled"; Checkov 3.4.8 inspects only the deprecated public_network_access_enabled argument. Remove this skip when Checkov recognises the new argument
     # The identity the account uses to reach the encryption key in Key Vault
   identity {
     type         = "UserAssigned"
@@ -24,7 +25,7 @@ resource "azurerm_storage_account" "data" {
 
   # No public access, and no long-lived access keys: use Azure AD identities
   allow_nested_items_to_be_public = false
-  public_network_access_enabled   = false
+  public_network_access           = "Disabled"
   shared_access_key_enabled       = false
 
   # A second layer of encryption at rest
